@@ -275,12 +275,15 @@ class PdfService {
         LogUtils.debug("PdfService", "🔧 INICIALIZANDO SERVIÇO DE PDF")
         LogUtils.debug("PdfService", "📡 URL do servidor: $baseUrl")
         LogUtils.debug("PdfService", "⏱️ Timeout de conexão: 30 segundos")
-        LogUtils.debug("PdfService", "⏱️ Timeout de leitura: 30 segundos")
+        LogUtils.debug("PdfService", "⏱️ Timeout de leitura: 120 segundos")
         LogUtils.debug("PdfService", "⏱️ Timeout de escrita: 30 segundos")
-        
+
         val client = OkHttpClient.Builder()
             .connectTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
-            .readTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
+            // Geração de PDF via Puppeteer no gerador-pdf pode levar 30-60s+ sob
+            // carga na VPS; 30s derrubava a conexão antes da resposta chegar,
+            // mesmo com o servidor terminando a geração minutos depois.
+            .readTimeout(120, java.util.concurrent.TimeUnit.SECONDS)
             .writeTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
             .addInterceptor { chain ->
                 val request = chain.request()
