@@ -255,6 +255,29 @@ data class Contrato(
     }
     
     /**
+     * Verifica se o contrato está pago.
+     * O status PAGO é escrito pelo faturamento-next ao registrar o pagamento da fatura
+     * (FATURADO -> PAGO); o app apenas lê.
+     */
+    fun isPago(): Boolean {
+        val statusNormalizado = statusContrato.orEmpty().trim().uppercase(Locale.getDefault())
+        if (statusNormalizado == StatusContrato.PAGO.valor) return true
+
+        val statusTokenizado = statusNormalizado
+            .replace("_", " ")
+            .replace("-", " ")
+        return Regex("\\bPAGOS?\\b").containsMatchIn(statusTokenizado)
+    }
+
+    /**
+     * Verifica se o contrato já saiu do fluxo operacional por faturamento ou pagamento.
+     * É o predicado da aba "Faturados/Pagos" — e o que a aba "Todos" exclui.
+     */
+    fun isFaturadoOuPago(): Boolean {
+        return isFaturado() || isPago()
+    }
+
+    /**
      * Verifica se o contrato está arquivado
      */
     fun isArquivado(): Boolean {

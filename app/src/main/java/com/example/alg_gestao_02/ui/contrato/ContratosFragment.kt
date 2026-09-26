@@ -57,7 +57,7 @@ class ContratosFragment : Fragment(), ContratoDetailsDialogFragment.OnEditReques
     
     // Enum para as abas
     enum class ContratoTab {
-        TODOS, EM_ANDAMENTO, RENOVADOS, FATURADOS
+        TODOS, EM_ANDAMENTO, RENOVADOS, FATURADOS_PAGOS
     }
     
     private var currentTab: ContratoTab = ContratoTab.TODOS
@@ -193,8 +193,8 @@ class ContratosFragment : Fragment(), ContratoDetailsDialogFragment.OnEditReques
                         LogUtils.debug("ContratosFragment", "Aba selecionada: RENOVADOS")
                     }
                     3 -> {
-                        currentTab = ContratoTab.FATURADOS
-                        LogUtils.debug("ContratosFragment", "Aba selecionada: FATURADOS")
+                        currentTab = ContratoTab.FATURADOS_PAGOS
+                        LogUtils.debug("ContratosFragment", "Aba selecionada: FATURADOS_PAGOS")
                     }
                 }
                 aplicarFiltros()

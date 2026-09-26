@@ -9,6 +9,7 @@ enum class StatusContrato(val valor: String, val descricao: String) {
     EM_ANDAMENTO("EM_ANDAMENTO", "Em Andamento"),
     FINALIZADO("FINALIZADO", "Finalizado"),
     FATURADO("FATURADO", "Faturado"),
+    PAGO("PAGO", "Pago"),
     CANCELADO("CANCELADO", "Cancelado");
     
     companion object {
@@ -34,6 +35,7 @@ enum class StatusContrato(val valor: String, val descricao: String) {
             EM_ANDAMENTO -> 0xFF66BB6A.toInt() // Verde
             FINALIZADO -> 0xFF9E9E9E.toInt()   // Cinza
             FATURADO -> 0xFFEF5350.toInt()     // Vermelho
+            PAGO -> 0xFF2E7D32.toInt()         // Verde escuro
             CANCELADO -> 0xFFEF5350.toInt()    // Vermelho
         }
     }
@@ -48,6 +50,7 @@ enum class StatusContrato(val valor: String, val descricao: String) {
             EM_ANDAMENTO -> "🟢"
             FINALIZADO -> "✅"
             FATURADO -> "💰"
+            PAGO -> "💵"
             CANCELADO -> "❌"
         }
     }
