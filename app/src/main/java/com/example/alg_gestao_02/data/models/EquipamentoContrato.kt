@@ -34,7 +34,14 @@ data class EquipamentoContrato(
     // Campo para referência ao equipamento completo (não armazenado no banco)
     @SerializedName("equipamento")
     val equipamento: Equipamento? = null,
-    
+
+    // Somente leitura (vem do GET de contratos do api-sql): quanto desta linha já foi devolvido
+    @SerializedName("quantidadeDevolvida")
+    val quantidadeDevolvida: Int? = null,
+
+    @SerializedName("dataDevolucaoEfetiva")
+    val dataDevolucaoEfetiva: String? = null,
+
     // Campo para armazenar o período selecionado (apenas no front-end, não vai para o banco)
     @Transient
     val periodoSelecionado: String? = null
