@@ -483,8 +483,9 @@ class ContratosViewModel(
         // Filtro por aba
         contratosFiltrados = when (tab) {
             ContratosFragment.ContratoTab.TODOS -> {
-                // Mostra todos os contratos não arquivados e não faturados
-                val filtrados = contratosFiltrados.filter { !it.isArquivado() && !it.isFaturado() }
+                // Mostra todos os contratos não arquivados e fora do fluxo de faturamento
+                // (FATURADO e PAGO vivem na aba "Faturados/Pagos")
+                val filtrados = contratosFiltrados.filter { !it.isArquivado() && !it.isFaturadoOuPago() }
                 LogUtils.debug("ContratosViewModel", "  ✓ Filtro TODOS: ${filtrados.size} contratos")
                 filtrados
             }
@@ -513,9 +514,9 @@ class ContratosViewModel(
                 LogUtils.debug("ContratosViewModel", "  ✓ Filtro RENOVADOS: ${filtrados.size} contratos")
                 filtrados
             }
-            ContratosFragment.ContratoTab.FATURADOS -> {
-                val filtrados = contratosFiltrados.filter { it.isFaturado() && !it.isArquivado() }
-                LogUtils.debug("ContratosViewModel", "  ✓ Filtro FATURADOS: ${filtrados.size} contratos")
+            ContratosFragment.ContratoTab.FATURADOS_PAGOS -> {
+                val filtrados = contratosFiltrados.filter { it.isFaturadoOuPago() && !it.isArquivado() }
+                LogUtils.debug("ContratosViewModel", "  ✓ Filtro FATURADOS_PAGOS: ${filtrados.size} contratos")
                 filtrados
             }
         }

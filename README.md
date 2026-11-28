@@ -122,11 +122,11 @@ app/src/main/java/com/example/alg_gestao_02/
    - Para VPS com proxy (stack atual em `80/443`), compile com:
      ```bash
      .\gradlew.bat :app:assembleDebug `
-        -PALG_API_BASE_URL=http://45.10.160.10/api-sql/ `
-       -PALG_FATURAS_API_BASE_URL=http://45.10.160.10/ `
-        -PALG_PDF_BASE_URL=http://45.10.160.10/
+        -PALG_API_BASE_URL=http://194.195.87.16/api-sql/ `
+       -PALG_FATURAS_API_BASE_URL=http://194.195.87.16/ `
+        -PALG_PDF_BASE_URL=http://194.195.87.16/
      ```
-   - Evite `http://45.10.160.10:3050/` no app quando a API estiver somente por proxy.
+   - Evite `http://194.195.87.16:3050/` no app quando a API estiver somente por proxy.
    - Para aparelho físico, substitua `10.0.2.2` pelo IP da sua máquina na rede local.
 
 3. **Build e testes**

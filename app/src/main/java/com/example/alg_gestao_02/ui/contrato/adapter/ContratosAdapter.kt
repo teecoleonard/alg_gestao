@@ -118,6 +118,21 @@ class ContratosAdapter(
             llEquipamentos.removeAllViews()
             
             val equipamentos = contrato.equipamentosParaExibicao
+            val comDevolucao = equipamentos.count { (it.quantidadeDevolvida ?: 0) > 0 }
+            if (comDevolucao > 0) {
+                llEquipamentos.addView(TextView(itemView.context).apply {
+                    text = "$comDevolucao de ${equipamentos.size} com devolução"
+                    textSize = 9f
+                    setTypeface(null, android.graphics.Typeface.BOLD)
+                    setTextColor(itemView.context.getColor(R.color.warning_dark))
+                    setBackgroundColor(itemView.context.getColor(R.color.circle_background_warning_light))
+                    setPadding(16, 2, 16, 2)
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { bottomMargin = 6 }
+                })
+            }
             if (equipamentos.isNotEmpty()) {
                 // Mostrar apenas os primeiros 2 equipamentos para manter o layout compacto
                 val equipamentosParaMostrar = equipamentos.take(2)
@@ -197,7 +212,36 @@ class ContratosAdapter(
             layout.addView(bullet)
             layout.addView(nomeEquipamento)
             layout.addView(quantidade)
-            
+
+            // Devolvido (total ou parcial): linha laranja + selo, igual à lista de contratos da web
+            val devolvida = equipamento.quantidadeDevolvida ?: 0
+            if (devolvida > 0) {
+                val ctx = itemView.context
+                val total = devolvida >= equipamento.quantidadeEquip
+                layout.setBackgroundColor(ctx.getColor(R.color.warning_light))
+                layout.setPadding(8, 4, 8, 4)
+                bullet.setBackgroundResource(R.drawable.circle_background_warning)
+                bullet.alpha = 1f
+                nomeEquipamento.setTextColor(ctx.getColor(R.color.warning_dark))
+                if (total) {
+                    nomeEquipamento.paintFlags = nomeEquipamento.paintFlags or android.graphics.Paint.STRIKE_THRU_TEXT_FLAG
+                }
+                quantidade.setTextColor(ctx.getColor(R.color.warning_dark))
+                val data = equipamento.dataDevolucaoEfetiva?.split("-")?.reversed()?.joinToString("/")
+                layout.addView(TextView(ctx).apply {
+                    text = if (total) "Devolvido${data?.let { " $it" } ?: ""}" else "Parcial: $devolvida de ${equipamento.quantidadeEquip}"
+                    textSize = 8f
+                    setTypeface(null, android.graphics.Typeface.BOLD)
+                    setTextColor(if (total) android.graphics.Color.WHITE else ctx.getColor(R.color.warning_dark))
+                    setBackgroundColor(ctx.getColor(if (total) R.color.warning else R.color.circle_background_warning_light))
+                    setPadding(12, 2, 12, 2)
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { marginStart = 12 }
+                })
+            }
+
             return layout
         }
         
