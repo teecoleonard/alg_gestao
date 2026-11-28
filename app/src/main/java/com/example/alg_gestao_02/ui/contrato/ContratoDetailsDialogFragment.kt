@@ -233,10 +233,15 @@ class ContratoDetailsDialogFragment : DialogFragment() {
             tvValorTotal.text = currencyFormat.format(valorTotalCalculado)
             
             // Exibir status do contrato
-            val statusContrato = c.getStatusContratoEnum()
+            // PAGO aparece como FATURADO + selo PAGO abaixo (spec 0009)
+            val pago = c.isPago()
+            val statusContrato = if (pago) com.example.alg_gestao_02.data.models.StatusContrato.FATURADO else c.getStatusContratoEnum()
             tvStatusContrato.text = "${statusContrato.getIcone()} ${statusContrato.descricao.uppercase()}"
             tvStatusContrato.setTextColor(android.graphics.Color.WHITE)
             tvStatusContrato.setBackgroundColor(statusContrato.getCor())
+            val tvPago: TextView = view.findViewById(R.id.tvDetalhesContratoPago)
+            tvPago.visibility = if (pago) View.VISIBLE else View.GONE
+            if (pago) tvPago.setBackgroundColor(com.example.alg_gestao_02.data.models.StatusContrato.PAGO.getCor())
 
         } ?: run {
             // Se o objeto contrato for nulo, loga erro e fecha o diálogo
