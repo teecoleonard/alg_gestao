@@ -37,6 +37,7 @@ class ContratosAdapter(
         private val ivStatusContrato: ImageView = itemView.findViewById(R.id.ivStatusContrato)
         private val tvStatusContratoCard: TextView = itemView.findViewById(R.id.tvStatusContratoCard)
         private val tvTagRenovado: TextView = itemView.findViewById(R.id.tvTagRenovado)
+        private val tvStatusPagoCard: TextView = itemView.findViewById(R.id.tvStatusPagoCard)
         private val llEquipamentos: LinearLayout = itemView.findViewById(R.id.llEquipamentos)
         private val llMateriais: LinearLayout = itemView.findViewById(R.id.llMateriais)
         private val llMateriaisSection: LinearLayout = itemView.findViewById(R.id.llMateriaisSection)
@@ -85,10 +86,14 @@ class ContratosAdapter(
             }
             
             // Define o status do contrato - Badge com texto
-            val statusContrato = contrato.getStatusContratoEnum()
+            // PAGO aparece como FATURADO + selo PAGO abaixo (spec 0009)
+            val pago = contrato.isPago()
+            val statusContrato = if (pago) com.example.alg_gestao_02.data.models.StatusContrato.FATURADO else contrato.getStatusContratoEnum()
             tvStatusContratoCard.text = "${statusContrato.getIcone()} ${statusContrato.descricao.uppercase()}"
             tvStatusContratoCard.setTextColor(android.graphics.Color.WHITE)
             tvStatusContratoCard.setBackgroundColor(statusContrato.getCor())
+            tvStatusPagoCard.visibility = if (pago) View.VISIBLE else View.GONE
+            if (pago) tvStatusPagoCard.setBackgroundColor(com.example.alg_gestao_02.data.models.StatusContrato.PAGO.getCor())
 
             if (contrato.isRenovado()) {
                 tvTagRenovado.visibility = View.VISIBLE
