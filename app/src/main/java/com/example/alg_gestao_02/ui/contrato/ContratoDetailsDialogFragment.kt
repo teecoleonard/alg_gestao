@@ -34,6 +34,39 @@ class ContratoDetailsDialogFragment : DialogFragment() {
     private var pdfService: PdfService? = null
 
     // Interface para notificar o fragmento pai sobre o pedido de edição
+    /**
+     * Lista de equipamentos, um por linha. Item devolvido fica laranja (fundo + texto),
+     * com nome riscado e "Devolvido dd/mm/aaaa" quando total, ou "Parcial: x de y".
+     */
+    private fun montarListaEquipamentos(
+        equipamentos: List<com.example.alg_gestao_02.data.models.EquipamentoContrato>
+    ): CharSequence {
+        val ctx = requireContext()
+        val laranja = ctx.getColor(R.color.warning_dark)
+        val fundo = ctx.getColor(R.color.warning_light)
+        val sb = android.text.SpannableStringBuilder()
+        equipamentos.forEachIndexed { i, eq ->
+            if (i > 0) sb.append("\n")
+            val inicio = sb.length
+            sb.append("• ${eq.nomeEquipamentoExibicao}")
+            val fimNome = sb.length
+            sb.append("  x${eq.quantidadeEquip}")
+            val devolvida = eq.quantidadeDevolvida ?: 0
+            if (devolvida > 0) {
+                val total = devolvida >= eq.quantidadeEquip
+                val data = eq.dataDevolucaoEfetiva?.split("-")?.reversed()?.joinToString("/")
+                sb.append(if (total) "  Devolvido${data?.let { " $it" } ?: ""}" else "  Parcial: $devolvida de ${eq.quantidadeEquip}")
+                val fim = sb.length
+                val flags = android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                sb.setSpan(android.text.style.ForegroundColorSpan(laranja), inicio, fim, flags)
+                sb.setSpan(android.text.style.BackgroundColorSpan(fundo), inicio, fim, flags)
+                sb.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), fimNome, fim, flags)
+                if (total) sb.setSpan(android.text.style.StrikethroughSpan(), inicio + 2, fimNome, flags)
+            }
+        }
+        return sb
+    }
+
     interface OnEditRequestListener {
         fun onEditRequested(contrato: Contrato)
     }
@@ -163,12 +196,16 @@ class ContratoDetailsDialogFragment : DialogFragment() {
             
             // Soma total das quantidades de todos os equipamentos
             val somaQuantidade = c.equipamentosParaExibicao.sumOf { it.quantidadeEquip }
-            tvNumEquipamentos.text = "Quantidade total: $somaQuantidade"
+            val comDevolucao = c.equipamentosParaExibicao.count { (it.quantidadeDevolvida ?: 0) > 0 }
+            tvNumEquipamentos.text = if (comDevolucao > 0) {
+                "Quantidade total: $somaQuantidade · $comDevolucao de ${c.equipamentosParaExibicao.size} com devolução"
+            } else {
+                "Quantidade total: $somaQuantidade"
+            }
 
-            // Exibir todos os nomes dos equipamentos, separados por vírgula
+            // Um equipamento por linha; devolvido em laranja (igual à lista de contratos)
             if (c.equipamentosParaExibicao.isNotEmpty()) {
-                val nomesEquipamentos = c.equipamentosParaExibicao.joinToString(separator = ", ") { it.nomeEquipamentoExibicao }
-                tvNomeEquipamento.text = nomesEquipamentos
+                tvNomeEquipamento.text = montarListaEquipamentos(c.equipamentosParaExibicao)
             } else {
                 tvNomeEquipamento.text = "Sem equipamentos cadastrados"
             }
